@@ -1,0 +1,32 @@
+services:
+  archbox:
+    build: .
+    image: archbox:latest
+    container_name: archbox
+    hostname: archbox
+    restart: unless-stopped
+    tty: true
+    stdin_open: true
+
+    # These are set automatically by WSLg in your WSL2 shell — make sure you
+    # run `docker compose up` from a WSL terminal (not PowerShell/cmd.exe).
+    environment:
+      - DISPLAY=${DISPLAY}
+      - WAYLAND_DISPLAY=${WAYLAND_DISPLAY}
+      - XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR}
+      - PULSE_SERVER=${PULSE_SERVER}
+
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - /mnt/wslg:/mnt/wslg
+      - /usr/lib/wsl:/usr/lib/wsl:ro
+      - archbox_home:/home/dev
+
+    # /dev/dxg is WSL2's virtual GPU device, needed for hardware-accelerated
+    # OpenGL/Vulkan *inside* the container (not required for basic X11 apps,
+    # since WSLg itself composites those with GPU accel on the Windows side).
+    devices:
+      - /dev/dxg
+
+volumes:
+  archbox_home:
